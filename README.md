@@ -43,6 +43,7 @@
 </p>
 
 <p align="center">
+  <a href="#poster-highlights"><strong>Poster highlights</strong></a> ·
   <a href="#why-state-of-thought"><strong>Why SoT?</strong></a> ·
   <a href="#quick-start"><strong>Quick start</strong></a> ·
   <a href="#whats-in-the-release"><strong>Release contents</strong></a> ·
@@ -87,6 +88,63 @@ At every reasoning step, SoT extracts four dynamics-geometric coordinates:
 The resulting state drives a **16→32→1 evidence gate** (577 parameters) and a
 **four-weight stopping head with one bias** (5 parameters). The backbone stays
 frozen throughout.
+
+## Poster highlights
+
+<p align="center">
+  <img src="assets/poster/sot-banner.png" alt="State of Thought: the evolving internal state guides historical evidence recall, the next thought, and stopping" width="100%">
+</p>
+
+**Let the model steer its own reasoning.** The conference poster brings the
+closed loop into focus: **read the state → recall useful evidence → stop or
+continue**.
+
+| Poster takeaway | Result | Comparison and scope |
+|---|---|---|
+| **Text reasoning** | Leads on **13 of 16** benchmarks | Llama-3.1-8B, against 12 baselines |
+| **Vision–language transfer** | Leads in **5 of 6** settings | Three tasks at 7B and 32B, including all three 32B tasks |
+| **Inference efficiency** | **62.6% fewer tokens**, **44.6% lower latency** | Across three LLMs, relative to the mean baselines |
+| **Lightweight training** | **582 parameters**, **7–17 s CPU refit** | Cached Llama-3.1-8B trajectories; three fresh, single-threaded release CLI runs |
+
+The CPU timings run from CLI launch through checkpoint save on a Xeon Gold
+6530, with GPU disabled. They exclude trajectory collection and backbone
+inference; they are not end-to-end training times for a language model.
+The selector reaches **0.779 ± 0.005 AUC** across five problem-held-out refits.
+Use the [released training command](#quick-start) to refit from cached trajectories.
+
+<details>
+<summary><strong>Visual walkthrough: the same history, different active evidence</strong></summary>
+
+<p align="center">
+  <img src="assets/poster/state-driven-evidence.png" alt="Conceptual comparison of prescribed reasoning and SoT recalling different historical evidence as the internal state changes" width="100%">
+</p>
+
+The illustration explains the control principle; it is not a measured trace.
+A 577-parameter selector recalls earlier reasoning matched to the current state,
+and a 5-parameter stop head decides whether enough support has accumulated.
+The backbone stays frozen.
+
+</details>
+
+<details>
+<summary><strong>Accuracy snapshot: gains over the strongest baseline on each task</strong></summary>
+
+| Llama-3.1-8B task | Best of 12 baselines | SoT | Gain (percentage points) |
+|---|---:|---:|---:|
+| HumanEval | 35.0% | **59.1%** | **+24.1** |
+| DROP | 19.8% | **40.5%** | **+20.7** |
+| ProofWriter | 45.2% | **64.8%** | **+19.6** |
+
+The complete tables and protocols are in the
+[paper](https://arxiv.org/abs/2609.16055) and
+[project results](https://gongzhiren.github.io/SoT-website/#results).
+These task-specific gains use the strongest baseline on each task; the
+inference-efficiency percentages above use mean baselines across LLMs.
+
+</details>
+
+[Explore the poster companion on the project website](https://gongzhiren.github.io/SoT-website/#poster)
+· [Watch the existing tutorial](https://gongzhiren.github.io/SoT-website/tutorial.html)
 
 ## Quick start
 
