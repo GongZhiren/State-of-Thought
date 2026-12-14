@@ -10,10 +10,10 @@ url: "https://gongzhiren.github.io/SoT-website/"
 authors:
   - family-names: Gong
     given-names: Zhiren
-  - family-names: Hou
-    given-names: Yikun
   - family-names: Zeng
     given-names: Zihao
+  - family-names: Hou
+    given-names: Yikun
   - family-names: Xiao
     given-names: Ming
   - family-names: Yuen
@@ -21,22 +21,23 @@ authors:
   - family-names: Lim
     given-names: Wei Yang Bryan
 preferred-citation:
-  type: article
+  type: conference-paper
   title: "State of Thought Enables Endogenous Reasoning"
-  year: 2026
   authors:
     - family-names: Gong
       given-names: Zhiren
-    - family-names: Hou
-      given-names: Yikun
     - family-names: Zeng
       given-names: Zihao
+    - family-names: Hou
+      given-names: Yikun
     - family-names: Xiao
       given-names: Ming
     - family-names: Yuen
       given-names: Chau
     - family-names: Lim
       given-names: Wei Yang Bryan
+  year: 2026
+  collection-title: "Advances in Neural Information Processing Systems"
   identifiers:
     - type: doi
       value: 10.48550/arXiv.2609.16055

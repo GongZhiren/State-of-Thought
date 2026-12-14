@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="State-of-Thought: endogenous reasoning with lightweight state control" width="100%">
+  <a href="https://gongzhiren.github.io/SoT-website/"><img src="assets/sot-banner.png" alt="State of Thought Enables Endogenous Reasoning. The model uses its evolving state to recall evidence and decide when to answer." width="100%"></a>
 </p>
 
 <h1 align="center">State-of-Thought</h1>
 
 <p align="center">
   <strong>Endogenous reasoning over frozen language and vision-language backbones</strong><br>
-  A compact dynamics-geometric state controls evidence access and decides when reasoning is ready to commit.
+  At each step, the model uses four internal signals to decide which evidence to recall and when to answer.
 </p>
 
 <p align="center">
-  <a href="https://gongzhiren.github.io/personal-website/"><strong>Zhiren Gong</strong></a>, Yikun Hou, Zihao Zeng, Ming Xiao, Chau Yuen, Wei Yang Bryan Lim
+  <a href="https://gongzhiren.github.io/personal-website/"><strong>Zhiren Gong</strong></a>, Zihao Zeng, Yikun Hou, Ming Xiao, Chau Yuen, Wei Yang Bryan Lim
 </p>
 
 <table>
@@ -43,17 +43,13 @@
 </p>
 
 <p align="center">
-  <a href="#poster-highlights"><strong>Poster highlights</strong></a> ·
   <a href="#why-state-of-thought"><strong>Why SoT?</strong></a> ·
+  <a href="#results"><strong>Results</strong></a> ·
   <a href="#quick-start"><strong>Quick start</strong></a> ·
   <a href="#whats-in-the-release"><strong>Release contents</strong></a> ·
   <a href="#released-model-matrix"><strong>Model matrix</strong></a> ·
   <a href="REPRODUCIBILITY.md"><strong>Reproduce</strong></a> ·
   <a href="#paper"><strong>Citation</strong></a>
-</p>
-
-<p align="center">
-  <sub>Zhiren Gong · Yikun Hou · Zihao Zeng · Ming Xiao · Chau Yuen · Wei Yang Bryan Lim</sub>
 </p>
 
 | **4D** reasoning state | **582** trainable parameters | **Frozen** backbones | **3 LLM + 2 VLM** configurations | **19** reasoning datasets |
@@ -89,42 +85,25 @@ The resulting state drives a **16→32→1 evidence gate** (577 parameters) and 
 **four-weight stopping head with one bias** (5 parameters). The backbone stays
 frozen throughout.
 
-## Poster highlights
-
-<p align="center">
-  <img src="assets/poster/sot-banner.png" alt="State of Thought: the evolving internal state guides historical evidence recall, the next thought, and stopping" width="100%">
-</p>
-
-**Let the model steer its own reasoning.** The conference poster brings the
-closed loop into focus: **read the state → recall useful evidence → stop or
-continue**.
-
-| Poster takeaway | Result | Comparison and scope |
-|---|---|---|
-| **Text reasoning** | Leads on **13 of 16** benchmarks | Llama-3.1-8B, against 12 baselines |
-| **Vision–language transfer** | Leads in **5 of 6** settings | Three tasks at 7B and 32B, including all three 32B tasks |
-| **Inference efficiency** | **62.6% fewer tokens**, **44.6% lower latency** | Across three LLMs, relative to the mean baselines |
-| **Lightweight training** | **582 parameters**, **7–17 s CPU refit** | Cached Llama-3.1-8B trajectories; three fresh, single-threaded release CLI runs |
-
-The CPU timings run from CLI launch through checkpoint save on a Xeon Gold
-6530, with GPU disabled. They exclude trajectory collection and backbone
-inference; they are not end-to-end training times for a language model.
-The selector reaches **0.779 ± 0.005 AUC** across five problem-held-out refits.
-Use the [released training command](#quick-start) to refit from cached trajectories.
-
 <details>
 <summary><strong>Visual walkthrough: the same history, different active evidence</strong></summary>
 
 <p align="center">
-  <img src="assets/poster/state-driven-evidence.png" alt="Conceptual comparison of prescribed reasoning and SoT recalling different historical evidence as the internal state changes" width="100%">
+  <img src="assets/state-driven-evidence.png" alt="Conceptual comparison of prescribed reasoning and SoT recalling different historical evidence as the internal state changes" width="100%">
 </p>
 
-The illustration explains the control principle; it is not a measured trace.
-A 577-parameter selector recalls earlier reasoning matched to the current state,
-and a 5-parameter stop head decides whether enough support has accumulated.
-The backbone stays frozen.
+In this example, the selector recalls steps 1 and 4 at one point, then steps 2
+and 5 at the next. The model can draw on different evidence as its state changes.
 
 </details>
+
+## Results
+
+| Evaluation | Result | Comparison |
+|---|---|---|
+| Text reasoning | SoT led on **13 of 16** benchmarks | Llama-3.1-8B against 12 baselines |
+| Vision and language | SoT led in **5 of 6** settings | Three tasks at each of two model sizes, including all three at 32B |
+| Inference efficiency | **62.6% fewer tokens** and **44.6% lower latency** | Relative to the mean baselines across three LLMs |
 
 <details>
 <summary><strong>Accuracy snapshot: gains over the strongest baseline on each task</strong></summary>
@@ -142,9 +121,6 @@ These task-specific gains use the strongest baseline on each task; the
 inference-efficiency percentages above use mean baselines across LLMs.
 
 </details>
-
-[Explore the poster companion on the project website](https://gongzhiren.github.io/SoT-website/#poster)
-· [Watch the existing tutorial](https://gongzhiren.github.io/SoT-website/tutorial.html)
 
 ## Quick start
 
@@ -180,11 +156,17 @@ sot data validate --config experiments/paper/llama-3.1-8b.yaml
 sot evaluate --config experiments/paper/llama-3.1-8b.yaml
 ```
 
-To reproduce controller fitting from the released trajectories:
+To refit the 582 controller parameters from the released trajectories:
 
 ```bash
 sot train --config experiments/paper/llama-3.1-8b.yaml
 ```
+
+The refit took **7–17 seconds on CPU** in three runs on one Xeon Gold 6530
+thread with the GPU disabled. Timing covers CLI launch through checkpoint save.
+The Llama-3.1-8B trajectories were already cached, so this excludes trajectory
+collection and backbone inference. Across five refits with held-out problems,
+the selector achieved an AUC of **0.779 ± 0.005**.
 
 Runs are record-first and resumable. Every summary retains the configuration,
 checkpoint identity, record hashes, token counts, and wall-clock measurements.
@@ -238,15 +220,16 @@ make check test
 ## Paper
 
 **[State of Thought Enables Endogenous Reasoning](https://arxiv.org/abs/2609.16055)**<br>
-Zhiren Gong, Yikun Hou, Zihao Zeng, Ming Xiao, Chau Yuen, and Wei Yang Bryan Lim.
+Zhiren Gong, Zihao Zeng, Yikun Hou, Ming Xiao, Chau Yuen, and Wei Yang Bryan Lim.
 
 <details>
 <summary><strong>BibTeX</strong></summary>
 
 ```bibtex
-@misc{gong2026state,
+@inproceedings{gong2026state,
   title         = {State of Thought Enables Endogenous Reasoning},
-  author        = {Zhiren Gong and Yikun Hou and Zihao Zeng and Ming Xiao and Chau Yuen and Wei Yang Bryan Lim},
+  author        = {Gong, Zhiren and Zeng, Zihao and Hou, Yikun and Xiao, Ming and Yuen, Chau and Lim, Wei Yang Bryan},
+  booktitle     = {Advances in Neural Information Processing Systems},
   year          = {2026},
   eprint        = {2609.16055},
   archivePrefix = {arXiv},
